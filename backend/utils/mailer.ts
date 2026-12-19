@@ -1,5 +1,27 @@
 import { Resend } from "resend";
 
+function safeErrorText(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return value
+    .replace(/https?:\/\/\S+/gi, "[redacted-url]")
+    .replace(/token=[^&\s]+/gi, "token=[redacted]")
+    .replace(/\bre_[A-Za-z0-9_-]+\b/g, "[redacted-api-key]")
+    .slice(0, 500);
+}
+
+function logResendFailure(kind: "verification" | "password-reset", failure: unknown): void {
+  const error = typeof failure === "object" && failure !== null
+    ? failure as { name?: unknown; message?: unknown; statusCode?: unknown; code?: unknown }
+    : undefined;
+  console.error("Resend email delivery failed", {
+    kind,
+    name: typeof error?.name === "string" ? error.name : undefined,
+    message: safeErrorText(error?.message),
+    statusCode: typeof error?.statusCode === "number" ? error.statusCode : undefined,
+    code: typeof error?.code === "string" ? safeErrorText(error.code) : undefined,
+  });
+}
+
 function resendClient(): Resend {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -49,8 +71,14 @@ export async function sendPasswordResetEmail(toEmail: string, resetUrl: string):
       html: emailLayout("Reset your Cue password", "Use the secure link below to choose a new password. This link expires in 15 minutes.", "Reset password", resetUrl),
       text: `Reset your Cue password (expires in 15 minutes): ${resetUrl}`,
     });
-    if (error) throw new Error("Resend rejected the request");
-  } catch {
+    if (error) {
+      logResendFailure("password-reset", error);
+      throw new Error("Resend rejected the request");
+    }
+  } catch (error) {
+    if (!(error instanceof Error && error.message === "Resend rejected the request")) {
+      logResendFailure("password-reset", error);
+    }
     throw new Error("Password reset email could not be sent");
   }
 }
@@ -64,8 +92,14 @@ export async function sendEmailVerificationEmail(toEmail: string, verificationUr
       html: emailLayout("Verify your Cue email", "Confirm your email address to activate your Cue account. This link expires in 24 hours.", "Verify email", verificationUrl),
       text: `Verify your Cue email (expires in 24 hours): ${verificationUrl}`,
     });
-    if (error) throw new Error("Resend rejected the request");
-  } catch {
+    if (error) {
+      logResendFailure("verification", error);
+      throw new Error("Resend rejected the request");
+    }
+  } catch (error) {
+    if (!(error instanceof Error && error.message === "Resend rejected the request")) {
+      logResendFailure("verification", error);
+    }
     throw new Error("Verification email could not be sent");
   }
 }
