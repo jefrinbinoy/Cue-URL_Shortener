@@ -2,10 +2,14 @@ import { Redis } from "ioredis";
 import { createHash, randomBytes } from "node:crypto";
 import type { RoutingRule } from "../db/schema.js";
 
-export const redis = new Redis({
-  host: "127.0.0.1",
-  port: 6379,
-});
+console.log(
+  "REDIS_URL configured:",
+  Boolean(process.env.REDIS_URL)
+);
+
+export const redis = process.env.REDIS_URL
+  ? new Redis(process.env.REDIS_URL)
+  : new Redis({ host: "127.0.0.1", port: 6379 });
 
 redis.on("connect", () => {
   console.log("Redis connected successfully");
