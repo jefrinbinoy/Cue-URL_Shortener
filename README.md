@@ -1,131 +1,201 @@
 
-# Cue — Modern URL Shortener & Link Analytics
 
-<p align="center">
-  <strong>A modern, privacy-conscious URL shortening platform with link management, analytics, and custom domain support.</strong>
-</p>
+# Cue
 
-<p align="center">
-  <a href="https://cue-frontend-sigma.vercel.app/">Live Demo</a> ·
-  <a href="https://github.com/jefrinbinoy/Cue-URL_Shortener">Source Code</a>
-</p>
+### A URL Shortening Platform with Link Management, Access Controls & Analytics
+
+\<p align="center">   \<a href="[https://cue-frontend-sigma.vercel.app/](https://cue-frontend-sigma.vercel.app/)">\<strong>Live Application ↗\</strong>\</a>   \&nbsp; · \&nbsp;   \<a href="[https://github.com/jefrinbinoy/Cue-URL_Shortener](https://github.com/jefrinbinoy/Cue-URL_Shortener)">\<strong>GitHub Repository\</strong>\</a> \</p>
+
+Cue is a full-stack URL shortening platform that combines link management, configurable access controls, and traffic analytics in a single dashboard.
+
+Rather than stopping at generating short URLs, Cue provides infrastructure for managing links throughout their lifecycle — from creation and expiration to monitoring click activity and understanding traffic sources.
 
 ---
 
-## Overview
+## Screenshots
 
-**Cue** is a full-stack URL shortening platform designed to make creating, managing, and tracking shortened links simple and efficient.
+### Dashboard
 
-Beyond basic URL shortening, Cue provides authenticated link management, click analytics, password-protected links, expiration settings, and custom domain support.
+Get an overview of link activity, total clicks, unique visitors, and recent shortened URLs.
+<img width="1905" height="915" alt="Screenshot 2026-12-20 012103" src="https://github.com/user-attachments/assets/0bd2c75e-2d66-471d-94b6-bccf75b23030" />
 
-The project focuses on backend engineering concepts such as session-based authentication, database design, caching, and asynchronous data processing.
+
+
+### Link Management
+
+Create shortened URLs with optional custom slugs and expiration dates. Manage existing links and access additional configuration options.
+<img width="1917" height="922" alt="Screenshot 2026-12-20 012140" src="https://github.com/user-attachments/assets/82a38fad-a297-4bfb-9125-9eb7220f704d" />
+
+
+
+### Link Creation
+
+Configure destination URLs, custom slugs, expiration settings, password protection, custom domains, and routing rules.
+<img width="1912" height="912" alt="Screenshot 2026-12-20 012154" src="https://github.com/user-attachments/assets/a41af911-08c2-49af-8f0b-51f044149537" />
+
+
+
+### Analytics
+
+Monitor link performance through click statistics, unique visitor counts, and time-based traffic visualisations.
+<img width="1897" height="917" alt="Screenshot 2026-12-20 012352" src="https://github.com/user-attachments/assets/73faf707-436a-4c65-ae7e-0a8178fb9bc3" />
+
+
+
+### Traffic Breakdown
+
+Understand where traffic comes from through geographic, browser, device, operating-system, and referrer breakdowns.
+<img width="1503" height="625" alt="Screenshot 2026-12-20 012403" src="https://github.com/user-attachments/assets/730acaa7-6d1b-41ba-8a21-ba8494a7769a" />
+
+
+
+---
 
 ## Features
 
-### URL Management
-- Generate unique, shortened URLs.
+### Link Management
+
+- Generate unique shortened URLs.
+- Create custom URL slugs.
+- Set expiration dates for shortened links.
+- Filter links by status and search by slug or destination.
+- Copy, open, inspect, and delete shortened links.
 - Manage links from a centralised dashboard.
-- Support link expiration.
-- Create password-protected links.
-- Configure custom domains.
-- View and manage created links.
 
-### Analytics
-- Track link clicks.
-- View click activity over time.
-- Analyse traffic trends.
-- Examine available visitor information, including device, browser, operating system and geographic data.
-- View aggregate link statistics.
+### Access Control & Routing
 
-### Authentication & Security
+- Password-protected shortened links.
+- Custom domain management.
+- Configurable geographic and device-based routing rules.
+
+### Analytics & Monitoring
+
+- Track total clicks and unique visitors.
+- Visualise click traffic over time.
+- Analyse traffic by country.
+- Identify referring sources.
+- Examine browser, device, and operating-system distributions.
+- View analytics for individual shortened links.
+
+### Authentication & Account Security
+
 - User registration and login.
-- Email verification using Resend.
-- Secure password hashing with bcrypt.
-- Password strength validation.
+- Email verification.
 - Password reset through email.
+- Password strength validation.
+- Bcrypt-based password hashing.
 - HTTP-only cookie-based authentication.
-- Redis-backed session management.
-- Server-side authentication checks.
-- Logout and session invalidation.
+- Redis-backed server-side sessions.
+- Session invalidation on logout.
 
-### User Experience
-- Responsive dashboard.
-- Interactive analytics visualisations.
-- Account management dropdown.
-- Password visibility controls.
-- Real-time password strength indicator.
-- Mobile-friendly navigation.
+---
 
-## Tech Stack
+## Technology Stack
 
-| Layer | Technology |
-|---|---|
-| Frontend | React, TypeScript, Vite |
-| Backend | Node.js, Express.js, TypeScript |
-| Database | PostgreSQL |
-| ORM | Drizzle ORM |
-| Caching & Sessions | Redis |
-| Email Delivery | Resend |
-| Authentication | Cookie-based sessions, bcrypt |
-| Frontend Hosting | Vercel |
-| Backend Hosting | Render |
-| Database Hosting | Neon |
-| Redis Hosting | Upstash |
+| Component                 | Technologies                    |
+| ------------------------- | ------------------------------- |
+| Frontend                  | React, TypeScript, Vite         |
+| Backend                   | Node.js, Express.js, TypeScript |
+| Database                  | PostgreSQL                      |
+| ORM                       | Drizzle ORM                     |
+| Session Storage & Caching | Redis                           |
+| Email Delivery            | Resend                          |
+| Password Hashing          | bcrypt                          |
+| Frontend Deployment       | Vercel                          |
+| Backend Deployment        | Render                          |
+| Database Hosting          | Neon                            |
+| Redis Hosting             | Upstash                         |
 
-## Architecture
+---
+
+## System Architecture
+
+Cue uses a decoupled frontend/backend architecture. The frontend communicates with the backend through REST APIs, while PostgreSQL and Redis handle persistent data and session storage.
 
 ```text
-                 Client
-                   |
-                   v
-            React + Vite
-                   |
-                   | HTTP / API
-                   | Cookie credentials
-                   v
-             Express API
-                   |
-          +--------+--------+
-          |        |        |
-          v        v        v
-       Neon    Upstash   Resend
-    PostgreSQL   Redis    Email
-          |        |
-          v        v
-       Persistent  Session
-         Data      Storage
+                    Client
+                      |
+                      v
+              React + TypeScript
+                      |
+                  REST API
+                      |
+                      v
+              Express Backend
+                      |
+          +-----------+-----------+
+          |           |           |
+          v           v           v
+      PostgreSQL    Redis       Resend
+       (Neon)      (Upstash)    (Email)
+          |           |
+          v           v
+      Persistent   Session
+        Data       Management
 ```
 
-### Key Engineering Decisions
+### Engineering Decisions
 
-**1. PostgreSQL for persistent data**
+**PostgreSQL — Persistent storage**
 
-PostgreSQL stores users, shortened URLs, custom domains, click events and aggregated analytics.
+PostgreSQL stores user accounts, shortened URLs, custom domains, click events, and aggregated analytics.
 
-**2. Redis for session management**
+**Redis — Session management**
 
-Redis stores server-side user sessions with expiration. The browser receives an HTTP-only session cookie rather than storing authentication tokens in local storage.
+Redis stores server-side session data with expiration. The browser receives an HTTP-only cookie containing the session identifier, while session validation happens on the backend.
 
-**3. Drizzle ORM**
+**Drizzle ORM — Database access**
 
-Drizzle provides a type-safe way to define database schemas and interact with PostgreSQL.
+Drizzle provides strongly typed database queries and schema definitions, keeping database operations integrated with the TypeScript backend.
 
-**4. Email verification**
+**Resend — Transactional email**
 
-Resend handles transactional emails for account verification and password resets. Accounts must complete email verification before logging in.
+Resend handles account verification and password-reset emails.
 
-**5. Separation of frontend and backend**
+**Independent deployment**
 
-The frontend and backend are independently deployed, communicating through REST API endpoints.
+The frontend and backend are deployed independently, allowing each application layer to be built and deployed separately.
+
+---
+
+## Project Structure
+
+```text
+Cue-URL_Shortener/
+│
+├── backend/
+│   ├── controllers/
+│   ├── services/
+│   ├── repositories/
+│   ├── middleware/
+│   ├── routes/
+│   ├── db/
+│   └── server.ts
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── ...
+│   └── ...
+│
+├── drizzle/
+│   └── ...
+│
+├── package.json
+└── README.md
+```
+
+*The structure above is abbreviated; individual folders may contain additional modules.*
+
+---
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure you have:
-
-- Node.js
-- npm
+- Node.js and npm
 - PostgreSQL database
 - Redis instance
 - Resend account and API key
@@ -140,7 +210,7 @@ cd Cue-URL_Shortener
 
 ### 2. Install dependencies
 
-Install the root/backend dependencies:
+Install backend dependencies from the project root:
 
 ```bash
 npm install
@@ -155,42 +225,35 @@ npm install
 
 ### 3. Configure environment variables
 
-Create the appropriate environment files for the backend and frontend.
-
-**Backend environment variables**
+Create the backend environment file and configure:
 
 ```env
 PORT=3000
 NODE_ENV=development
 
 DATABASE_URL=your_postgresql_connection_string
-
 REDIS_URL=your_redis_connection_string
 
 BASE_URL=http://localhost:3000
-
 FRONTEND_ORIGIN=http://localhost:5173
 
 IP_SALT=your_secure_random_secret
-
 TRUST_PROXY=false
 
 RESEND_API_KEY=your_resend_api_key
-
-RESEND_FROM=Cue <your_verified_sender_domain>
+RESEND_FROM=Cue <your_verified_sender>
 ```
 
-**Frontend environment variables**
+Create the frontend environment file:
 
 ```env
 VITE_API_URL=http://localhost:3000/api
-
 VITE_REDIRECT_BASE=http://localhost:3000
 ```
 
-Never commit environment files or expose API keys in frontend code.
+Do not commit `.env` files or expose backend secrets through frontend environment variables.
 
-### 4. Run the backend
+### 4. Start the backend
 
 From the project root:
 
@@ -198,100 +261,74 @@ From the project root:
 npm run dev
 ```
 
-### 5. Run the frontend
+### 5. Start the frontend
 
 Open another terminal:
 
 ```bash
 cd frontend
-
 npm run dev
 ```
 
-The frontend should now be available at:
+Open the application at:
 
 ```text
 http://localhost:5173
 ```
 
-## Production Deployment
+---
 
-Cue is deployed using the following services:
+## Deployment
 
-| Component | Platform |
-|---|---|
-| Frontend | Vercel |
-| Backend | Render |
-| PostgreSQL | Neon |
-| Redis | Upstash |
-| Transactional Email | Resend |
+Cue is deployed using independently hosted services.
 
-Production environment variables must be configured separately in the respective hosting dashboards.
+| Service              | Platform |
+| -------------------- | -------- |
+| Frontend             | Vercel   |
+| Backend API          | Render   |
+| PostgreSQL           | Neon     |
+| Redis                | Upstash  |
+| Transactional Emails | Resend   |
 
-## Project Structure
+Production deployments require the appropriate environment variables to be configured in each hosting platform.
 
-```text
-Cue-URL_Shortener/
-│
-├── backend/
-│   ├── controllers/
-│   ├── services/
-│   ├── repositories/
-│   ├── middleware/
-│   ├── db/
-│   ├── routes/
-│   └── server.ts
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── ...
-│   └── ...
-│
-├── drizzle/
-│   ├── meta/
-│   └── ...
-│
-├── package.json
-└── README.md
-```
-
-*Directory structure is abbreviated for readability.*
+---
 
 ## Security Considerations
 
-Cue incorporates several security measures:
-
-- Passwords are hashed rather than stored in plaintext.
-- Authentication is enforced by the backend.
+- Passwords are hashed using bcrypt.
+- Authentication and authorisation are enforced by the backend.
 - Session identifiers are stored in HTTP-only cookies.
-- Sessions are managed server-side using Redis.
-- Email ownership is verified before login.
-- Verification and password-reset tokens are designed to be time-limited and single-use.
-- Sensitive credentials are managed through environment variables.
+- Server-side sessions are maintained in Redis.
+- Email verification is required for account authentication.
+- Password-reset and verification workflows use transactional email.
+- Sensitive configuration is supplied through environment variables.
+
+---
 
 ## Future Improvements
 
 Potential areas for further development:
 
-- Advanced analytics and reporting.
-- QR code generation for shortened links.
-- Bulk URL creation.
-- API access for external developers.
+- Public developer API and API key management.
+- QR code generation for shortened URLs.
+- Advanced analytics filtering and export.
+- Bulk URL creation and management.
 - Improved abuse prevention and rate limiting.
-- More granular link access controls.
-- Enhanced analytics filtering and export.
+- More granular access controls and routing options.
+
+---
 
 ## Author
 
 **Jefrin Binoy**
 
-B.Tech Computer Science and Engineering student interested in backend engineering, distributed systems, and building practical software.
+B.Tech Computer Science and Engineering
+
+Interested in backend engineering, system design, and building practical software.
 
 ---
 
-<p align="center">
-  <strong>Built with curiosity and a focus on backend engineering.</strong>
-</p>
+\<p align="center">
+&#x20; \<strong>Built with TypeScript, PostgreSQL, Redis, and a focus on backend engineering.\</strong>
+\</p>
