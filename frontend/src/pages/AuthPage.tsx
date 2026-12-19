@@ -18,6 +18,8 @@ export function AuthPage({ mode }: { mode: "login" | "signup" | "forgot" | "rese
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>((location.state as { notice?: string } | null)?.notice ?? null);
+  const [resendingVerification, setResendingVerification] = useState(false);
+  const [resendNotice, setResendNotice] = useState<string | null>(null);
 
   const isSignup = mode === "signup";
   const isForgot = mode === "forgot";
@@ -29,6 +31,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" | "forgot" | "rese
       setSubmitting(true);
       setError(null);
       setNotice(null);
+      setResendNotice(null);
       if (isSignup) {
         const emailError = validateEmail(email);
         if (emailError) {
@@ -121,7 +124,37 @@ export function AuthPage({ mode }: { mode: "login" | "signup" | "forgot" | "rese
               </div>
             )}
 
-            {error && <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>}
+            {error && (
+              <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
+                <p>{error}</p>
+                {mode === "login" && error === "Email address is not verified" && (
+                  <button
+                    type="button"
+                    disabled={resendingVerification}
+                    onClick={async () => {
+                      setResendingVerification(true);
+                      setResendNotice(null);
+                      try {
+                        const res = await authApi.resendVerification(email);
+                        setResendNotice(res.message);
+                      } catch (resendError) {
+                        setResendNotice(resendError instanceof Error ? resendError.message : "Unable to resend verification email.");
+                      } finally {
+                        setResendingVerification(false);
+                      }
+                    }}
+                    className="mt-2 inline-flex items-center rounded-md border border-red-300 bg-white px-2.5 py-1.5 font-medium text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {resendingVerification ? "Sending..." : "Resend verification email"}
+                  </button>
+                )}
+              </div>
+            )}
+            {resendNotice && (
+              <p className="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-700">
+                {resendNotice}
+              </p>
+            )}
             {notice && <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">{notice}</p>}
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
