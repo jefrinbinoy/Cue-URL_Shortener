@@ -35,8 +35,8 @@ export function DashboardPage() {
 
   return (
     <AppShell brandName="Cue" user={{ name: 'Alex Mercer', subtitle: 'alex@kite.sh', initials: 'AM' }}>
-      <div className="flex items-center gap-3 mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Links &amp; Analytics</h1>
+      <div className="flex flex-wrap items-center gap-3 mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Links &amp; Analytics</h1>
         <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold tabular-nums">
           {links.length} active links
         </span>
@@ -52,9 +52,9 @@ export function DashboardPage() {
         <>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
             <section className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
-              <h2 className="text-[30px] font-semibold font-mono text-slate-900">Overview</h2>
+              <h2 className="text-xl sm:text-[30px] font-semibold font-mono text-slate-900">Overview</h2>
               <div className="relative flex h-48 items-end justify-center">
-                <svg viewBox="0 0 260 145" className="absolute top-3 w-64" aria-hidden="true">
+                <svg viewBox="0 0 260 145" className="absolute top-3 w-full max-w-64" aria-hidden="true">
                   <path d="M20 130 A110 110 0 0 1 240 130" fill="none" stroke="#E2E8F0" strokeWidth="16" strokeLinecap="round" />
                   <path d="M20 130 A110 110 0 0 1 226 78" fill="none" stroke="#2563EB" strokeWidth="16" strokeLinecap="round" />
                 </svg>

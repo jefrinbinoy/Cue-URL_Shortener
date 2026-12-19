@@ -3,9 +3,9 @@ import {users} from '../db/schema.js'
 import {eq} from 'drizzle-orm'
 
 
-export async function findUserByEmail(email:string){ 
+export async function findUserByEmail(email:string) {
     const result = await db.select().from(users).where(eq(users.email,email)).limit(1)
-    return result[0]
+    return result[0] ?? undefined
 }
 
 export async function createUser(email:string,passwordHash:string) {

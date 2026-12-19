@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export interface TrafficPoint {
   date: string;
@@ -45,6 +45,10 @@ export const TrafficChart: React.FC<TrafficChartProps> = ({
   const [showClicks, setShowClicks] = useState(true);
   const [showVisitors, setShowVisitors] = useState(true);
   const [granularity, setGranularity] = useState<'daily' | 'weekly'>('daily');
+
+  useEffect(() => {
+    setActiveIdx((index) => Math.min(index, Math.max(data.length - 1, 0)));
+  }, [data.length]);
 
   if (!data.length) {
     return (
@@ -93,26 +97,12 @@ export const TrafficChart: React.FC<TrafficChartProps> = ({
   const activeClickCoord = clickPoints[activeIdx];
   const activeVisitorCoord = visitorPoints[activeIdx];
 
-  console.table({
-  dataLength: data.length,
-  plotW,
-  plotH,
-  firstPointX: clickPoints[0]?.x,
-  firstPointY: clickPoints[0]?.y,
-  firstColWidth: data.length === 1
-    ? plotW
-    : plotW / (data.length - 1),
-  allPointsFinite: clickPoints.every(
-    p => Number.isFinite(p.x) && Number.isFinite(p.y)
-  )
-});
-
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex flex-wrap mb-6 items-center gap-4">
-          <h2 className="text-[30px] font-mono font-semibold text-slate-900">
+          <h2 className="text-xl sm:text-[30px] font-mono font-semibold text-slate-900">
             Click traffic over time
           </h2>
           <div className="flex items-center gap-2">
@@ -172,7 +162,7 @@ export const TrafficChart: React.FC<TrafficChartProps> = ({
       </div>
 
       {/* Interactive SVG Area Chart */}
-      <div className="relative w-full overflow-visible">
+      <div className="relative w-full overflow-hidden">
         {/* Floating Tooltip */}
         {activePoint && activeClickCoord && (
           <div
@@ -231,7 +221,7 @@ export const TrafficChart: React.FC<TrafficChartProps> = ({
 
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-[220px] overflow-visible select-none"
+          className="block w-full h-auto max-h-[220px] select-none"
         >
           <defs>
             <linearGradient id="clicksGradient" x1="0" y1="0" x2="0" y2="1">
@@ -345,9 +335,8 @@ export const TrafficChart: React.FC<TrafficChartProps> = ({
           {/* Invisible Hover Columns */}
           {data.map((d, i) => {
             const isSinglePoint = data.length === 1;
-            const colW = isSinglePoint
-              ? plotW
-              : plotW / (data.length - 1);
+            const colW = isSinglePoint ? plotW : plotW / (data.length - 1);
+            if (!Number.isFinite(colW) || colW <= 0) return null;
 
             const x = isSinglePoint
               ? padLeft

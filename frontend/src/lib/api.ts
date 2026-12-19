@@ -14,6 +14,16 @@ declare global {
 export const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:4100/api";
 export const REDIRECT_BASE = import.meta.env.VITE_REDIRECT_BASE ?? "http://localhost:4100";
 
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
@@ -23,7 +33,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({ message: `Request failed (${res.status})` }));
-    throw new Error(data.message ?? `Request failed (${res.status})`);
+    throw new ApiError(data.message ?? `Request failed (${res.status})`, res.status);
   }
 
   return res.json() as Promise<T>;
@@ -38,7 +48,7 @@ async function rootFetch<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({ message: `Request failed (${res.status})` }));
-    throw new Error(data.message ?? `Request failed (${res.status})`);
+    throw new ApiError(data.message ?? `Request failed (${res.status})`, res.status);
   }
 
   return res.json() as Promise<T>;

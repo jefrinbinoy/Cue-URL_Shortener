@@ -6,31 +6,33 @@ import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
 
 export async function registerUser(email:string,password:string){ 
+    const normalizedEmail = email.trim().toLowerCase()
     // check if existing user
-    const isExistingUser = await findUserByEmail(email)
+    const isExistingUser = await findUserByEmail(normalizedEmail)
     if(isExistingUser){
         throw new Error("Email already registered")
     }
 
     // password hashing and creating a new user
     const passwordHash=await bcrypt.hash(password,12)
-    const newUser=await createUser(email,passwordHash)
+    const newUser=await createUser(normalizedEmail,passwordHash)
     
     const {id,email:userEmail,createdAt} = newUser
     return {id,email:userEmail,createdAt};
 }
 
 export async function loginUser(email:string,password:string){
-    const isExistingUser = await findUserByEmail(email)
-    if(!isExistingUser){ 
-        throw new Error("Invalid email or password")
+    const normalizedEmail = email.trim().toLowerCase()
+    const existingUser = await findUserByEmail(normalizedEmail)
+    if (!existingUser) {
+        throw new AppError("Invalid email or password", 401)
     }
-    const userPasswordHash=isExistingUser.passwordhash
+    const userPasswordHash=existingUser.passwordhash
     const isValidPassword = await bcrypt.compare(password,userPasswordHash)
     if(!isValidPassword){ 
-        throw new Error("Invalid email or password")
+        throw new AppError("Invalid email or password", 401)
     }
-    const { id, email: userEmail, createdAt } = isExistingUser;
+    const { id, email: userEmail, createdAt } = existingUser;
     return {id,email: userEmail,createdAt}
 
 }

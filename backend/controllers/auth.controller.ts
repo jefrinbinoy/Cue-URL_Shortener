@@ -3,6 +3,22 @@ import { createSession } from "../redis/index.js";
 import type{ RequestHandler } from "express";
 import { authenticateUser } from "../middleware/auth.middleware.js";
 import { findUserById } from "../repositories/user.repository.js";
+import type { CookieOptions } from "express";
+
+const sessionCookieOptions = (): CookieOptions => ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
+    maxAge: 60 * 60 * 1000,
+});
+
+const clearedSessionCookieOptions = (): CookieOptions => ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
+});
 
 export const registerController: RequestHandler = async(req,res,next) => { 
     try{
@@ -14,12 +30,7 @@ export const registerController: RequestHandler = async(req,res,next) => {
         }
         const user=await registerUser(email,password)
         const sessionID=await createSession(user.id)
-        res.cookie("sessionID",sessionID,{
-            httpOnly:true,
-            secure: process.env.NODE_ENV==="production",
-            sameSite: process.env.NODE_ENV==="production" ? "none" : "lax",
-            maxAge:60*60*1000
-        })
+        res.cookie("sessionID",sessionID,sessionCookieOptions())
         return res.status(201).json({ 
             message: "Registration Successful", 
             user
@@ -40,12 +51,7 @@ export const loginController: RequestHandler = async(req,res,next)=>{
         const {id,email:userEmail,createdAt}=await loginUser(email,password)
         const sessionID=await createSession(id)
 
-        res.cookie("sessionID",sessionID,{
-            httpOnly:true, 
-            secure: process.env.NODE_ENV==="production",
-            sameSite: process.env.NODE_ENV==="production" ? "none" : "lax",
-            maxAge:60*60*1000
-        })
+        res.cookie("sessionID",sessionID,sessionCookieOptions())
         return res.status(200).json({message: "Login successful",
             user: {
                 id,
@@ -67,12 +73,7 @@ export const logoutController: RequestHandler = async (req, res, next) => {
         if (sessionID) {
             await logoutUser(sessionID);
         }
-        res.clearCookie("sessionID", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/"
-        });
+        res.clearCookie("sessionID", clearedSessionCookieOptions());
         return res.status(200).json({
             message: "Logout successful"
         });

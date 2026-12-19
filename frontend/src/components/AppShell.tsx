@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronRight, LogOut } from 'lucide-react';
+import { ChevronRight, LogOut, Menu, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { LiquidNav } from './LiquidNav';
@@ -27,20 +27,29 @@ export const AppShell: React.FC<AppShellProps> = ({
   const { user: account, logout } = useAuth();
   const navigate = useNavigate();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState('');
   const profileRef = useRef<HTMLDivElement>(null);
+  const mobileProfileRef = useRef<HTMLDivElement>(null);
   const profile = account ? { name: account.fullName || account.email, subtitle: account.email, initials: (account.fullName || account.email).slice(0, 2).toUpperCase() } : user;
 
   useEffect(() => {
     const handlePointerDown = (event: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+      if (
+        profileRef.current && !profileRef.current.contains(event.target as Node) &&
+        mobileProfileRef.current && !mobileProfileRef.current.contains(event.target as Node)
+      ) {
         setIsProfileOpen(false);
+      }
+      if (isMobileNavOpen && !(event.target as Element).closest('[data-mobile-nav]')) {
+        setIsMobileNavOpen(false);
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsProfileOpen(false);
+        setIsMobileNavOpen(false);
       }
     };
 
@@ -50,7 +59,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [isMobileNavOpen]);
 
   const handleLogout = async () => {
     setLogoutError('');
@@ -67,9 +76,53 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex font-sans antialiased">
+    <div className="min-h-screen overflow-x-hidden bg-[#F8FAFC] text-slate-900 flex font-sans antialiased">
+      <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
+        <button type="button" aria-label="Open navigation" onClick={() => setIsMobileNavOpen(true)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <Menu className="h-5 w-5" />
+        </button>
+        <BrandLogo name={brandName} size="md" />
+        <div ref={mobileProfileRef} className="relative">
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={isProfileOpen}
+            onClick={() => setIsProfileOpen((open) => !open)}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          >
+            {profile.initials}
+          </button>
+          {isProfileOpen && (
+            <div role="menu" className="absolute right-0 top-11 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+              <div className="border-b border-slate-100 px-3 py-2">
+                <div className="truncate text-sm font-semibold">{profile.name}</div>
+                <div className="truncate text-xs text-slate-500">{profile.subtitle}</div>
+              </div>
+              <button type="button" role="menuitem" onClick={handleLogout} disabled={isLoggingOut} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+                <LogOut className="h-4 w-4" />{isLoggingOut ? 'Signing out...' : 'Sign out'}
+              </button>
+              {logoutError && <p role="alert" className="px-3 pb-2 text-xs text-red-600">{logoutError}</p>}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {isMobileNavOpen && (
+        <div className="fixed inset-0 z-40 bg-slate-950/30 lg:hidden" onMouseDown={() => setIsMobileNavOpen(false)}>
+          <aside data-mobile-nav className="h-full w-[280px] max-w-[85vw] bg-white shadow-xl" onMouseDown={(event) => event.stopPropagation()}>
+            <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
+              <BrandLogo name={brandName} size="md" />
+              <button type="button" aria-label="Close navigation" onClick={() => setIsMobileNavOpen(false)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div onClick={() => setIsMobileNavOpen(false)} className="mt-2"><LiquidNav /></div>
+          </aside>
+        </div>
+      )}
+
       {/* Left Sidebar */}
-      <aside className="w-60 shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between sticky top-0 h-screen">
+      <aside className="hidden lg:flex w-60 shrink-0 bg-white border-r border-slate-200/80 flex-col justify-between sticky top-0 h-screen">
         <div>
           <div className="h-16 px-6 flex items-center">
             <BrandLogo name={brandName} size="md" />
@@ -130,7 +183,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 px-8 py-6 max-w-[1440px] mx-auto">
+      <main className="flex-1 min-w-0 w-full px-4 pt-20 pb-6 sm:px-6 lg:px-8 lg:pt-6 lg:max-w-[1440px] mx-auto">
         {children}
       </main>
     </div>

@@ -14,7 +14,8 @@ app.use(express.json());
 app.use(cookieParser());
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && origin === env.FRONTEND_ORIGIN) {
+  const allowedOrigins = (env.FRONTEND_ORIGIN ?? "").split(",").map((value) => value.trim().replace(/\/$/, "")).filter(Boolean);
+  if (origin && allowedOrigins.includes(origin.replace(/\/$/, ""))) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Vary", "Origin");

@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { authApi } from "../lib/api";
+import { ApiError, authApi } from "../lib/api";
 import type { User } from "../types/api";
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
+  authError: string | null;
+  retrySessionCheck: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   register: (fullName: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -15,13 +17,27 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const checkSession = async () => {
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const res = await authApi.me();
+      setUser(res.user);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setUser(null);
+        return;
+      }
+      setAuthError(error instanceof Error ? error.message : "Unable to verify your session.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    authApi
-      .me()
-      .then((res) => setUser(res.user))
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
+    void checkSession();
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -39,7 +55,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, loading, authError, retrySessionCheck: checkSession, login, register, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
