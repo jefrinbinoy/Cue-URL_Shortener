@@ -42,6 +42,26 @@ export async function deleteSession(sessionID: string) {
   await redis.del(`session:${sessionID}`);
 }
 
+export async function createEmailVerificationToken(userId: number, rawToken: string): Promise<void> {
+  const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+  await redis.set(`email_verify:${tokenHash}`, String(userId), "EX", 86400);
+}
+
+export async function consumeEmailVerificationToken(rawToken: string): Promise<number | null> {
+  const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+  const key = `email_verify:${tokenHash}`;
+  const userId = await redis.get(key);
+  if (userId === null) return null;
+  await redis.del(key);
+  return Number(userId);
+}
+
+export async function setEmailVerificationResendCooldown(email: string): Promise<boolean> {
+  const key = `email_verify_cooldown:${createHash("sha256").update(email).digest("hex")}`;
+  const created = await redis.set(key, "1", "EX", 60, "NX");
+  return created === "OK";
+}
+
 export async function createPasswordResetToken(userId: number): Promise<string> {
   const rawToken = randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");

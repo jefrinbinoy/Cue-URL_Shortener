@@ -4,13 +4,15 @@ import bcrypt from "bcrypt"
 import { sendPasswordResetEmail } from "../utils/mailer.js";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
+import { validateEmail, validatePassword } from "../utils/validation.js";
 
 export async function registerUser(email:string,password:string){ 
-    const normalizedEmail = email.trim().toLowerCase()
+    const normalizedEmail = validateEmail(email)
+    validatePassword(password)
     // check if existing user
     const isExistingUser = await findUserByEmail(normalizedEmail)
     if(isExistingUser){
-        throw new Error("Email already registered")
+        throw new AppError("Email already registered", 409)
     }
 
     // password hashing and creating a new user
@@ -22,7 +24,7 @@ export async function registerUser(email:string,password:string){
 }
 
 export async function loginUser(email:string,password:string){
-    const normalizedEmail = email.trim().toLowerCase()
+    const normalizedEmail = validateEmail(email)
     const existingUser = await findUserByEmail(normalizedEmail)
     if (!existingUser) {
         throw new AppError("Invalid email or password", 401)
@@ -31,6 +33,9 @@ export async function loginUser(email:string,password:string){
     const isValidPassword = await bcrypt.compare(password,userPasswordHash)
     if(!isValidPassword){ 
         throw new AppError("Invalid email or password", 401)
+    }
+    if (!existingUser.emailVerified) {
+        throw new AppError("Email address is not verified", 403)
     }
     const { id, email: userEmail, createdAt } = existingUser;
     return {id,email: userEmail,createdAt}
@@ -54,9 +59,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
 }
 
 export async function resetUserPassword(rawToken: string, newPassword: string): Promise<void> {
-  if (newPassword.length < 8) {
-    throw new AppError("Password must be at least 8 characters", 400);
-  }
+  validatePassword(newPassword);
 
   const userId = await consumePasswordResetToken(rawToken);
   if (userId === null) {

@@ -27,6 +27,10 @@ export async function findUserById(uID:number) {
     return result[0] 
 }
 
+export async function setUserEmailVerified(userId: number) {
+  await db.update(users).set({ emailVerified: true }).where(eq(users.id, userId));
+}
+
 
 export async function updateUserPassword(userId: number, passwordHash: string) {
   const [updated] = await db.update(users).set({ passwordhash: passwordHash }).where(eq(users.id, userId)).returning({ id: users.id, email: users.email });

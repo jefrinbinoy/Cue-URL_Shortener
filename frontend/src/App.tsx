@@ -9,6 +9,7 @@ import { MyLinksPage } from "./pages/MyLinksPage";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { DomainsPage } from "./pages/DomainsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { VerifyEmailPage } from "./pages/VerifyEmailPage";
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/signup" element={<AuthPage mode="signup" />} />
           <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
           <Route path="/reset-password" element={<AuthPage mode="reset" />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/unlock/:shortCode" element={<UnlockPage />} />
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
           <Route path="/links" element={<ProtectedRoute><MyLinksPage /></ProtectedRoute>} />

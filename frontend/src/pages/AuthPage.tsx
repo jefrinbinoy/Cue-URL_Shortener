@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { BrandLogo } from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { authApi } from "../lib/api";
+import { passwordStrength, validateEmail, validatePassword } from "../lib/validation";
 
 export function AuthPage({ mode }: { mode: "login" | "signup" | "forgot" | "reset" }) {
   const { login, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -15,7 +17,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" | "forgot" | "rese
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>((location.state as { notice?: string } | null)?.notice ?? null);
 
   const isSignup = mode === "signup";
   const isForgot = mode === "forgot";
@@ -27,6 +29,18 @@ export function AuthPage({ mode }: { mode: "login" | "signup" | "forgot" | "rese
       setSubmitting(true);
       setError(null);
       setNotice(null);
+      if (isSignup) {
+        const emailError = validateEmail(email);
+        if (emailError) {
+          setError(emailError);
+          return;
+        }
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+          setError(passwordError);
+          return;
+        }
+      }
 
       if (isForgot) {
         const res = await authApi.forgotPassword(email);
@@ -44,6 +58,8 @@ export function AuthPage({ mode }: { mode: "login" | "signup" | "forgot" | "rese
 
       if (isSignup) {
         await register(fullName, email, password);
+        navigate("/login", { state: { notice: "Registration successful. Check your email to verify your account." } });
+        return;
       } else {
         await login(email, password);
       }
@@ -151,7 +167,8 @@ export function AuthPage({ mode }: { mode: "login" | "signup" | "forgot" | "rese
                     <input
                       type={showPassword ? "text" : "password"}
                       required
-                      minLength={isSignup || isReset ? 8 : 1}
+                      minLength={isSignup || isReset ? 12 : 1}
+                      maxLength={128}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
@@ -166,6 +183,18 @@ export function AuthPage({ mode }: { mode: "login" | "signup" | "forgot" | "rese
                       {showPassword ? "Hide" : "Show"}
                     </button>
                   </div>
+                  {isSignup && password.length > 0 && (() => {
+                    const strength = passwordStrength(password);
+                    const feedback = validatePassword(password) ?? "Your password meets the security requirements.";
+                    return (
+                      <div className="mt-2">
+                        <div className="h-1.5 overflow-hidden rounded-full bg-slate-200">
+                          <div className={`h-full ${strength.color} transition-all`} style={{ width: `${(strength.score + 1) * 20}%` }} />
+                        </div>
+                        <p className="mt-1 text-[11px] text-slate-500">{strength.label}: {feedback}</p>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
