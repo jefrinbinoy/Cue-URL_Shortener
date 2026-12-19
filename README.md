@@ -329,6 +329,4 @@ Interested in backend engineering, system design, and building practical softwar
 
 ---
 
-\<p align="center">
-&#x20; \<strong>Built with TypeScript, PostgreSQL, Redis, and a focus on backend engineering.\</strong>
-\</p>
+
