@@ -35,13 +35,17 @@ export const registerController: RequestHandler = async(req,res,next) => {
                 message: "Email or Password missing"
             })
         }
-        if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+        if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) {
             throw new AppError("Email verification is not configured", 503)
         }
         const user=await registerUser(email,password)
         const rawToken = randomBytes(32).toString("base64url")
         await createEmailVerificationToken(user.id, rawToken)
-        await sendEmailVerificationEmail(normalizeEmail(email), `${env.FRONTEND_ORIGIN?.split(",")[0]?.replace(/\/$/, "")}/verify-email?token=${encodeURIComponent(rawToken)}`)
+        try {
+            await sendEmailVerificationEmail(normalizeEmail(email), `${env.FRONTEND_ORIGIN?.split(",")[0]?.replace(/\/$/, "")}/verify-email?token=${encodeURIComponent(rawToken)}`)
+        } catch {
+            throw new AppError("Verification email could not be sent", 503)
+        }
         return res.status(201).json({ 
             message: "Registration successful. Check your email to verify your account.",
         })
@@ -72,12 +76,16 @@ export const resendVerificationController: RequestHandler = async (req, res, nex
             if (allowed) {
                 const user = await findUserByEmail(email);
                 if (user && !user.emailVerified) {
-                    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+                    if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) {
                         throw new AppError("Email verification is not configured", 503);
                     }
                     const rawToken = randomBytes(32).toString("base64url");
                     await createEmailVerificationToken(user.id, rawToken);
-                    await sendEmailVerificationEmail(email, `${env.FRONTEND_ORIGIN?.split(",")[0]?.replace(/\/$/, "")}/verify-email?token=${encodeURIComponent(rawToken)}`);
+                    try {
+                        await sendEmailVerificationEmail(email, `${env.FRONTEND_ORIGIN?.split(",")[0]?.replace(/\/$/, "")}/verify-email?token=${encodeURIComponent(rawToken)}`);
+                    } catch {
+                        throw new AppError("Verification email could not be sent", 503);
+                    }
                 }
             }
         }
