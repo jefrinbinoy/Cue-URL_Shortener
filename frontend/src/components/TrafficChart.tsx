@@ -93,6 +93,20 @@ export const TrafficChart: React.FC<TrafficChartProps> = ({
   const activeClickCoord = clickPoints[activeIdx];
   const activeVisitorCoord = visitorPoints[activeIdx];
 
+  console.table({
+  dataLength: data.length,
+  plotW,
+  plotH,
+  firstPointX: clickPoints[0]?.x,
+  firstPointY: clickPoints[0]?.y,
+  firstColWidth: data.length === 1
+    ? plotW
+    : plotW / (data.length - 1),
+  allPointsFinite: clickPoints.every(
+    p => Number.isFinite(p.x) && Number.isFinite(p.y)
+  )
+});
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
       {/* Header */}
@@ -330,11 +344,18 @@ export const TrafficChart: React.FC<TrafficChartProps> = ({
 
           {/* Invisible Hover Columns */}
           {data.map((d, i) => {
-            const colW = plotW / (data.length - 1);
+            const isSinglePoint = data.length === 1;
+            const colW = isSinglePoint
+              ? plotW
+              : plotW / (data.length - 1);
+
+            const x = isSinglePoint
+              ? padLeft
+              : clickPoints[i].x - colW / 2;
             return (
               <rect
                 key={d.date}
-                x={clickPoints[i].x - colW / 2}
+                x={x}
                 y={padTop}
                 width={colW}
                 height={plotH + padBottom}

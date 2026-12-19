@@ -20,7 +20,7 @@ if (Number.isNaN(PORT)) {
 }
 export const env = {
     PORT: PORT,
-    BASE_URL: getEnvVariables("BASE_URL","http://localhost:${PORT}"),
+    BASE_URL: getEnvVariables("BASE_URL", `http://localhost:${PORT}`),
     DATABASE_URL: getEnvVariables("DATABASE_URL"),
     IP_SALT: getEnvVariables("IP_SALT"),
     TRUST_PROXY: getEnvVariables("TRUST_PROXY"),

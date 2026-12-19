@@ -49,7 +49,7 @@ export const authApi = {
   login: (email: string, password: string) => apiFetch<{ user: User }>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   register: (fullName: string, email: string, password: string) =>
     apiFetch<{ user: User }>("/auth/register", { method: "POST", body: JSON.stringify({ fullName, email, password }) }),
-  logout: () => apiFetch<{ message: string }>("/auth/logout", { method: "POST" }),
+  logout: () => apiFetch<{ message: string }>("/auth/logout", { method: "POST", credentials: "include" }),
   forgotPassword: (email: string) => apiFetch<{ message: string }>("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
   resetPassword: (token: string, newPassword: string) =>
     apiFetch<{ message: string }>("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, newPassword }) }),

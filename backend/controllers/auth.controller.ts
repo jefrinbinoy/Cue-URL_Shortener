@@ -59,25 +59,28 @@ export const loginController: RequestHandler = async(req,res,next)=>{
     }
 }
 
-export const logoutController: RequestHandler = async(req,res,next)=>{
-    try{
-        const sessionID = req.cookies.sessionID
-        if(!sessionID){
-            return res.status(401).json({
-                message: "Session not found"
-            })
-        }
-        await logoutUser(sessionID)
-        res.clearCookie("sessionID")
-        return res.status(200).json({ 
-            message:"Logout successful"
-        })
-    }
-    catch(err){ 
-        next(err)
-    }
 
-}
+export const logoutController: RequestHandler = async (req, res, next) => {
+    try {
+        const sessionID = req.cookies.sessionID;
+
+        if (sessionID) {
+            await logoutUser(sessionID);
+        }
+        res.clearCookie("sessionID", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+        return res.status(200).json({
+            message: "Logout successful"
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
 
 export const meController: RequestHandler = async (req, res, next) => {
     try{ 

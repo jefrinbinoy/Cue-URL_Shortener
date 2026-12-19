@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797162061133,
+      "tag": "0000_thankful_blizzard",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797165313097,
+      "tag": "0001_add_users",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797409077264,
+      "tag": "0002_shiny_starbolt",
+      "breakpoints": true
+    }
+  ]
+}
