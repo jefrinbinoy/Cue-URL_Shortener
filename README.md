@@ -4,7 +4,15 @@
 
 ### A URL Shortening Platform with Link Management, Access Controls & Analytics
 
-<p align="center">   <a href="[https://cue-frontend-sigma.vercel.app/](https://cue-frontend-sigma.vercel.app/)"><strong>Live Application ↗</strong></a>   \&nbsp; · \&nbsp;   <a href="[https://github.com/jefrinbinoy/Cue-URL_Shortener](https://github.com/jefrinbinoy/Cue-URL_Shortener)"><strong>GitHub Repository</strong></a> </p>
+<p align="center">
+  <a href="https://cue-frontend-sigma.vercel.app/">
+    <strong>Live Application ↗</strong>
+  </a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/jefrinbinoy/Cue-URL_Shortener">
+    <strong>GitHub Repository</strong>
+  </a>
+</p>
 
 Cue is a full-stack URL shortening platform that combines link management, configurable access controls, and traffic analytics in a single dashboard.
 
